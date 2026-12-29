@@ -10,7 +10,7 @@ The New 3DS, New 3DS XL and New 2DS XL, with custom firmware. A port for the ori
 <details>
 <summary><b>Which Morrowind do I need?</b></summary>
 
-Morrowind for PC, in English, French or German, from Steam, GOG or the disc. Other languages will get support later.
+Morrowind for PC, in English, French, German or Polish, from Steam, GOG or the disc. Other languages will get support later.
 The setup app checks your copy before it starts.
 
 </details>

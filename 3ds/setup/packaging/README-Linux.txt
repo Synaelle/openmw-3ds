@@ -1,8 +1,8 @@
 OpenMW for New 3DS {VERSION}
 For the New 3DS and New 2DS.
 
-1. Run OpenMW-3DS-Setup-x86_64.AppImage. It finds your Morrowind (English, French or German, from Steam, GOG or the
-   disc) or lets you pick its folder.
+1. Run OpenMW-3DS-Setup-x86_64.AppImage. It finds your Morrowind (English, French, German or Polish, from Steam, GOG
+   or the disc) or lets you pick its folder.
 2. Press Prepare. Your game's files go to the folder you choose.
 3. Copy that folder's contents to the root of your SD card.
 4. Install the CIA: scan the code the app shows with FBI (Remote Install, then Scan QR Code), or install

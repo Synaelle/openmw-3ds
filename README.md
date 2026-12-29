@@ -21,7 +21,7 @@
 ## What you need
 
 * A New 3DS, New 3DS XL or New 2DS XL with custom firmware. A port for the original 3DS and 2DS is in the works.
-* Morrowind for PC, in English, French or German. Other languages will get support later.
+* Morrowind for PC, in English, French, German or Polish. Other languages will get support later.
 * A computer running Windows, macOS or Linux for the setup app.
 
 ## Getting started

@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use crate::text::{cp1252_to_utf8, trim};
+use crate::text::{trim, Encoding};
 use crate::{io_error, Result};
 
 /// OpenMW's list of Morrowind.ini keys it imports ("Section:Key", from apps/mwiniimporter/importer.cpp, refreshed
@@ -21,8 +21,8 @@ pub fn fallback_key_count() -> usize {
 
 /// OpenMW's fallback values from a Morrowind.ini, as its mwiniimporter writes them: for each key it imports
 /// ("Section:Key"), every value the file gives, as "fallback=Section_Key,value" with spaces turned into '_'. The
-/// file is read as Windows-1252 and the lines come out in UTF-8.
-pub fn read_fallbacks(morrowind_ini: &Path) -> Result<Vec<String>> {
+/// file is read in the edition's encoding and the lines come out in UTF-8.
+pub fn read_fallbacks(morrowind_ini: &Path, encoding: Encoding) -> Result<Vec<String>> {
     let raw = std::fs::read(morrowind_ini).map_err(|e| io_error("can't read", morrowind_ini, e))?;
 
     // "Section:Key" -> every value, in file order (MwIniImporter::loadIniFile).
@@ -47,7 +47,7 @@ pub fn read_fallbacks(morrowind_ini: &Path) -> Result<Vec<String>> {
         let mut name = section.clone();
         name.push(b':');
         name.extend_from_slice(key);
-        values.entry(name).or_default().push(cp1252_to_utf8(trim(&line[equals + 1..])));
+        values.entry(name).or_default().push(encoding.to_utf8(trim(&line[equals + 1..])));
     }
 
     let mut lines = Vec::new();

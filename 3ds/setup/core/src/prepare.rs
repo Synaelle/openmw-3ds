@@ -13,7 +13,7 @@ use std::time::Instant;
 
 use crate::bsa::{self, walk_files};
 use crate::cooker::{self, CookOptions};
-use crate::esm::{esm_language, locale_for};
+use crate::esm::{encoding_for, esm_language, locale_for};
 use crate::fallbacks::read_fallbacks;
 use crate::log::Log;
 use crate::{fail, io_error, Error, Result};
@@ -90,17 +90,17 @@ pub fn check_morrowind(morrowind: &Path) -> Vec<String> {
     if !morrowind.join("Morrowind.ini").is_file() {
         problems.push("Morrowind.ini is missing.".to_string());
     }
-    // English, French and German for now (the others later: Polish and Russian need other encodings).
+    // English, French, German and Polish for now (the others later).
     if problems.is_empty() {
         match esm_language(&data_files.join("Morrowind.esm")) {
             None => problems.push(
-                "This Morrowind's language isn't recognised: this version supports the English, French and German \
-                 games."
+                "This Morrowind's language isn't recognised: this version supports the English, French, German \
+                 and Polish games."
                     .to_string(),
             ),
             Some(language) if locale_for(language).is_none() => problems.push(format!(
-                "This Morrowind is in {language}: this version supports the English, French and German games. \
-                 {language} will be supported in a later version."
+                "This Morrowind is in {language}: this version supports the English, French, German and Polish \
+                 games. {language} will be supported in a later version."
             )),
             Some(_) => {}
         }
@@ -349,10 +349,11 @@ pub fn prepare(
     cfg.extend(CONTENT.iter().map(|content| format!("content={content}")));
     cfg.extend(ARCHIVES.iter().map(|archive| format!("fallback-archive={archive}")));
     cfg.push("fallback-archive=sound3ds.bsa".to_string());
-    cfg.push("encoding=win1252".to_string());
+    let encoding = encoding_for(edition.language.unwrap_or("English"));
+    cfg.push(format!("encoding={}", encoding.name()));
     cfg.push("# fallback values imported from Morrowind.ini by the setup app".to_string());
-    let fallbacks = read_fallbacks(&options.morrowind.join("Morrowind.ini"))?;
-    log.line(&format!("Morrowind.ini: {} fallback values", fallbacks.len()));
+    let fallbacks = read_fallbacks(&options.morrowind.join("Morrowind.ini"), encoding)?;
+    log.line(&format!("Morrowind.ini: {} fallback values ({})", fallbacks.len(), encoding.name()));
     cfg.extend(fallbacks);
     write_lines(&openmw.join("config").join("openmw.cfg"), &cfg)?;
     base += SHARE_CONFIG;

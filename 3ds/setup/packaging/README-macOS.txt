@@ -4,7 +4,8 @@ For the New 3DS and New 2DS.
 1. Move "OpenMW 3DS Setup" to your Applications folder and open it. macOS stops it the first time, as it does for
    any app that isn't from the App Store or an identified developer: open System Settings, Privacy & Security, and
    press Open Anyway under the message about it (on macOS 14 and older, right-click the app and choose Open).
-2. It finds your Morrowind (English, French or German, from Steam, GOG or the disc) or lets you pick its folder.
+2. It finds your Morrowind (English, French, German or Polish, from Steam, GOG or the disc) or lets you pick its
+   folder.
 3. Press Prepare. Your game's files go to the folder you choose.
 4. Copy that folder's contents to the root of your SD card.
 5. Install the CIA: scan the code the app shows with FBI (Remote Install, then Scan QR Code), or install
