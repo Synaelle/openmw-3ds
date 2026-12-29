@@ -64,17 +64,20 @@ def check_morrowind(morrowind):
     if not problems:
         language = esm_language(os.path.join(data_files, "Morrowind.esm"))
         if not language:
-            problems.append("This Morrowind's language isn't recognised: this version supports the English, French "
-                            "and German games.")
+            problems.append("This Morrowind's language isn't recognised: this version supports the English, French, "
+                            "German and Polish games.")
         elif language not in LOCALES:
-            problems.append(f"This Morrowind is in {language}: this version supports the English, French and German "
-                            f"games. {language} will be supported in a later version.")
+            problems.append(f"This Morrowind is in {language}: this version supports the English, French, German "
+                            f"and Polish games. {language} will be supported in a later version.")
     return problems
 
 
-# The interface language for each edition this version supports (the others later: Polish and Russian need other
-# encodings).
-LOCALES = {"English": "en", "French": "fr", "German": "de"}
+# The interface language for each edition this version supports (the others later). The Polish edition gets English
+# ones: there's no Polish translation of the port's and OpenMW's own texts yet.
+LOCALES = {"English": "en", "French": "fr", "German": "de", "Polish": "en"}
+
+# The encoding of each edition's files (Morrowind.esm, Morrowind.ini), as OpenMW names it: Windows-1252 but for these.
+ENCODINGS = {"Polish": "win1250"}
 
 
 def set_preferred_locales(settings_path, locales):
@@ -124,11 +127,11 @@ def esm_language(esm):
 
 # ------------------------------------------------------------------------------------------------ openmw.cfg
 
-def read_fallbacks(ini_path):
-    """OpenMW's fallback values from Morrowind.ini, as its mwiniimporter writes them."""
+def read_fallbacks(ini_path, encoding):
+    """OpenMW's fallback values from Morrowind.ini (in the edition's encoding), as its mwiniimporter writes them."""
     values = {}
     section = ""
-    with open(ini_path, encoding="cp1252", errors="replace") as f:
+    with open(ini_path, encoding="cp" + encoding[3:], errors="replace") as f:
         for raw in f:
             line = raw.strip()
             if not line or line.startswith(";"):
@@ -149,13 +152,13 @@ def read_fallbacks(ini_path):
     return lines
 
 
-def write_config(morrowind, openmw):
+def write_config(morrowind, openmw, encoding):
     cfg = ['# OpenMW 3DS user configuration (written by the setup script)',
            'data="/openmw/data"', 'data="/openmw/ui3ds"']
     cfg += [f"content={c}" for c in CONTENT]
-    cfg += [f"fallback-archive={a}" for a in ARCHIVES] + ["fallback-archive=sound3ds.bsa", "encoding=win1252",
+    cfg += [f"fallback-archive={a}" for a in ARCHIVES] + ["fallback-archive=sound3ds.bsa", f"encoding={encoding}",
                                                           "# fallback values imported from Morrowind.ini"]
-    cfg += read_fallbacks(os.path.join(morrowind, "Morrowind.ini"))
+    cfg += read_fallbacks(os.path.join(morrowind, "Morrowind.ini"), encoding)
     with open(os.path.join(openmw, "config", "openmw.cfg"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(cfg) + "\n")
 
@@ -759,9 +762,10 @@ def main():
         shutil.copytree(args.port, args.output, dirs_exist_ok=True)
     step("Reading Morrowind.ini")
     # The language of OpenMW's and the port's own texts: the edition's, then English for any text not translated.
-    locale = LOCALES[esm_language(os.path.join(args.morrowind, "Data Files", "Morrowind.esm"))]
+    language = esm_language(os.path.join(args.morrowind, "Data Files", "Morrowind.esm"))
+    locale = LOCALES[language]
     set_preferred_locales(os.path.join(openmw, "config", "settings.cfg"), "en" if locale == "en" else f"{locale},en")
-    write_config(args.morrowind, openmw)
+    write_config(args.morrowind, openmw, ENCODINGS.get(language, "win1252"))
     step("Packing the sounds")
     pack_sounds(data_files, os.path.join(openmw, "data", "sound3ds.bsa"))
     for name in CONTENT + ARCHIVES:

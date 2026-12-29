@@ -5,6 +5,8 @@ use std::fs::File;
 use std::io::{BufReader, Read, Seek, SeekFrom};
 use std::path::Path;
 
+use crate::text::Encoding;
+
 fn get32(p: &[u8]) -> u32 {
     u32::from_le_bytes([p[0], p[1], p[2], p[3]])
 }
@@ -79,13 +81,36 @@ pub fn esm_language(esm: &Path) -> Option<&'static str> {
     }
 }
 
-/// The interface language code for a Morrowind edition's language: "en", "fr" or "de". None for an edition this
-/// version doesn't support yet.
+/// The interface language code for a Morrowind edition's language: "en", "fr" or "de" (the port's and OpenMW's own
+/// texts; the Polish edition gets English ones, as there's no Polish translation of them yet). None for an edition
+/// this version doesn't support yet.
 pub fn locale_for(language: &str) -> Option<&'static str> {
     match language {
-        "English" => Some("en"),
+        "English" | "Polish" => Some("en"),
         "French" => Some("fr"),
         "German" => Some("de"),
         _ => None,
+    }
+}
+
+/// The encoding of a Morrowind edition's files (Morrowind.esm, Morrowind.ini): Windows-1250 for the Polish one,
+/// Windows-1252 for the others this version supports.
+pub fn encoding_for(language: &str) -> Encoding {
+    match language {
+        "Polish" => Encoding::Win1250,
+        _ => Encoding::Win1252,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn supports_polish_with_its_encoding() {
+        assert_eq!(locale_for("Polish"), Some("en"));
+        assert_eq!(encoding_for("Polish"), Encoding::Win1250);
+        assert_eq!(encoding_for("German"), Encoding::Win1252);
+        assert_eq!(locale_for("Russian"), None);
     }
 }
